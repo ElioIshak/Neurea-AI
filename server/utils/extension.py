@@ -1,0 +1,60 @@
+import gzip
+import nibabel as nib
+import pydicom
+
+
+# check if the file is dicom
+def is_dicom(file) -> bool:
+    try:
+        pydicom.dcmread(
+            file,
+            stop_before_pixels=True
+        )
+
+        return True
+    
+    except Exception:
+        return False
+
+# check if the file is nifti
+def is_nifti(file) -> bool:
+    try:
+        # Detect gzip compression
+        magic = file.read(2)
+        file.seek(0)
+
+        if magic == b"\x1f\x8b":
+            stream = gzip.GzipFile(fileobj=file)
+        else:
+            stream = file
+
+        # Determine NIfTI version from header size
+        header_size = stream.read(4)
+        stream.seek(0)
+
+        if len(header_size) != 4:
+            return False
+
+        import struct
+
+        little_endian = struct.unpack("<i", header_size)[0]
+        big_endian = struct.unpack(">i", header_size)[0]
+
+        if little_endian == 348 or big_endian == 348:
+            header = nib.Nifti1Header.from_fileobj(stream)
+
+        elif little_endian == 540 or big_endian == 540:
+            header = nib.Nifti2Header.from_fileobj(stream)
+
+        else:
+            return False
+
+        # Verify NIfTI magic
+        return header.is_single
+
+    except Exception:
+        return False
+
+    finally:
+        if "stream" in locals() and stream is not file:
+            stream.close()

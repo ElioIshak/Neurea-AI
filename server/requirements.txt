@@ -13,3 +13,6 @@ psycopg[binary]
 # Authentication and security
 python-jose[cryptography]
 bcrypt
+
+# MRIs
+pydicom
