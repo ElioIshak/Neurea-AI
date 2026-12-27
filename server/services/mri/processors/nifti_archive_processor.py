@@ -1,32 +1,29 @@
 import shutil
-import uuid
 import zipfile
 
 from pathlib import Path
 
-from services.core.config import settings
 from utils.extension import is_nifti
 
+
 class NiftiArchiveProcessor():
-    def __init__(self, archive: Path, mri_id: uuid.UUID):
+    def __init__(self, archive_path: Path, output_dir: Path):
         """
-        Set up paths and extract NIfTI files from the archive.
+        Extract NIfTI files from a zip archive into an output directory.
 
         Args:
-            archive: Path to the zip archive.
-            mri_id: MRI identifier.
+            archive_path: Path to the zip archive.
+            output_dir: Directory where extracted files are written.
         Returns:
             None.
         """
-        self.path = archive
-        self.id = mri_id
-
-        self.output_dir = settings.MRI_STORAGE_PATH / str(mri_id)
+        self.path = archive_path
+        self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         self.extracted_files: list[Path] = self._extract_files()
 
-    def _extract_files(self):
+    def _extract_files(self) -> list[Path]:
         """
         Extract NIfTI files from the zip archive.
 
@@ -36,13 +33,16 @@ class NiftiArchiveProcessor():
             List of extracted file paths.
         """
         extracted_files = []
-        
-        with zipfile.ZipFile(self.path, mode='r') as zip:
-            file_list = zip.namelist()
 
-            for file_path in file_list:
+        with zipfile.ZipFile(self.path, mode='r') as zip:
+            for file_path in zip.namelist():
 
                 if file_path.endswith('/'):
+                    continue
+
+                relative_path = Path(file_path)
+
+                if relative_path.is_absolute() or '..' in relative_path.parts:
                     continue
 
                 with zip.open(file_path) as file:
@@ -50,11 +50,12 @@ class NiftiArchiveProcessor():
 
                         file.seek(0)
 
-                        path = self.output_dir / Path(file_path).name
+                        path = self.output_dir / relative_path
+                        path.parent.mkdir(parents=True, exist_ok=True)
 
                         with path.open('wb') as output:
                             shutil.copyfileobj(file, output)
 
                         extracted_files.append(path)
-        
+
         return extracted_files

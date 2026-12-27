@@ -16,7 +16,6 @@ from db.models.CaseResearchPapers import CaseResearchPaper
 from db.models.Chats import Chat
 from db.models.Messages import Message
 from db.models.Mris import MRI
-from db.models.MRIFile import MRIFile
 from db.models.Papers import Paper
 from db.models.Patients import Patient
 from db.models.Users import User

@@ -7,8 +7,11 @@ import pytest
 from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 
-from services.core.config import settings
-from services.mri.mri_services import MRIType, detect_mri_archive_type, generate_storage_key
+from services.mri.mri_services import (
+    MRIType,
+    detect_mri_archive_type,
+    generate_storage_key,
+)
 from services.mri.processors.dicom_archive_processor import DicomArchiveProcessor
 from services.mri.processors.nifti_archive_processor import NiftiArchiveProcessor
 
@@ -37,14 +40,6 @@ def make_zip(zip_path, files):
     with zipfile.ZipFile(zip_path, "w") as archive:
         for source, archive_name in files:
             archive.write(source, archive_name)
-
-
-@pytest.fixture
-def storage_path(tmp_path, monkeypatch):
-    """Redirect processor output away from the real mri_storage directory."""
-    path = tmp_path / "storage"
-    monkeypatch.setattr(settings, "MRI_STORAGE_PATH", path)
-    return path
 
 
 def test_detect_dicom_archive(tmp_path):
@@ -121,13 +116,12 @@ def test_detect_archive_without_mri_raises(tmp_path):
         detect_mri_archive_type(str(archive))
 
 
-def test_dicom_processor_extracts_identical_bytes(tmp_path, storage_path):
+def test_dicom_processor_extracts_identical_bytes(tmp_path):
     """
     Check that DICOM extraction preserves file bytes.
 
     Args:
         tmp_path: Pytest temporary directory.
-        storage_path: Temporary MRI storage directory.
     Returns:
         None.
     """
@@ -135,23 +129,22 @@ def test_dicom_processor_extracts_identical_bytes(tmp_path, storage_path):
     original = write_dicom(dicom)
     archive = tmp_path / "dicom.zip"
     make_zip(archive, [(dicom, "nested/slice.dcm")])
+    output_dir = tmp_path / "output"
 
-    mri_id = uuid.uuid4()
-    processor = DicomArchiveProcessor(archive, mri_id)
+    processor = DicomArchiveProcessor(archive, output_dir)
 
     assert len(processor.extracted_files) == 1
     extracted = processor.extracted_files[0]
-    assert extracted == storage_path / str(mri_id) / "slice.dcm"
+    assert extracted == output_dir / "nested" / "slice.dcm"
     assert extracted.read_bytes() == original
 
 
-def test_dicom_processor_ignores_non_dicom_files(tmp_path, storage_path):
+def test_dicom_processor_ignores_non_dicom_files(tmp_path):
     """
     Check that non-DICOM files are ignored.
 
     Args:
         tmp_path: Pytest temporary directory.
-        storage_path: Temporary MRI storage directory.
     Returns:
         None.
     """
@@ -162,20 +155,19 @@ def test_dicom_processor_ignores_non_dicom_files(tmp_path, storage_path):
     archive = tmp_path / "dicom.zip"
     make_zip(archive, [(dicom, "slice.dcm"), (notes, "notes.txt")])
 
-    processor = DicomArchiveProcessor(archive, uuid.uuid4())
+    processor = DicomArchiveProcessor(archive, tmp_path / "output")
 
     assert len(processor.extracted_files) == 1
     assert processor.extracted_files[0].name == "slice.dcm"
 
 
 @pytest.mark.parametrize("filename", ["brain.nii", "brain.nii.gz"])
-def test_nifti_processor_extracts_identical_bytes(tmp_path, storage_path, filename):
+def test_nifti_processor_extracts_identical_bytes(tmp_path, filename):
     """
     Check that NIfTI extraction preserves file bytes.
 
     Args:
         tmp_path: Pytest temporary directory.
-        storage_path: Temporary MRI storage directory.
         filename: NIfTI file name used in the test.
     Returns:
         None.
@@ -184,23 +176,22 @@ def test_nifti_processor_extracts_identical_bytes(tmp_path, storage_path, filena
     original = write_nifti(nifti)
     archive = tmp_path / "nifti.zip"
     make_zip(archive, [(nifti, f"nested/{filename}")])
+    output_dir = tmp_path / "output"
 
-    mri_id = uuid.uuid4()
-    processor = NiftiArchiveProcessor(archive, mri_id)
+    processor = NiftiArchiveProcessor(archive, output_dir)
 
     assert len(processor.extracted_files) == 1
     extracted = processor.extracted_files[0]
-    assert extracted == storage_path / str(mri_id) / filename
+    assert extracted == output_dir / "nested" / filename
     assert extracted.read_bytes() == original
 
 
-def test_nifti_processor_ignores_non_nifti_files(tmp_path, storage_path):
+def test_nifti_processor_ignores_non_nifti_files(tmp_path):
     """
     Check that non-NIfTI files are ignored.
 
     Args:
         tmp_path: Pytest temporary directory.
-        storage_path: Temporary MRI storage directory.
     Returns:
         None.
     """
@@ -211,7 +202,7 @@ def test_nifti_processor_ignores_non_nifti_files(tmp_path, storage_path):
     archive = tmp_path / "nifti.zip"
     make_zip(archive, [(nifti, "brain.nii.gz"), (notes, "notes.txt")])
 
-    processor = NiftiArchiveProcessor(archive, uuid.uuid4())
+    processor = NiftiArchiveProcessor(archive, tmp_path / "output")
 
     assert len(processor.extracted_files) == 1
     assert processor.extracted_files[0].name == "brain.nii.gz"
@@ -228,4 +219,4 @@ def test_generate_storage_key():
     """
     mri_id = uuid.uuid4()
 
-    assert generate_storage_key(mri_id, "scan", "dcm") == f"mris/{mri_id}/scan.dcm"
+    assert generate_storage_key(mri_id, "scan", "zip") == f"mris/{mri_id}/scan.zip"

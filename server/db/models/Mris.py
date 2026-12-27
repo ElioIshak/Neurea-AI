@@ -11,7 +11,6 @@ from db.db import Base
 
 if TYPE_CHECKING:
     from db.models.Cases import Case
-    from db.models.MRIFile import MRIFile
     from db.models.Users import User
     from db.models.Patients import Patient
 
@@ -51,6 +50,7 @@ class MRI(Base):
 
     file_format: Mapped[MRIFormat] = mapped_column(sqlEnum(MRIFormat), nullable=False) 
     storage_key: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    archive_size: Mapped[int] = mapped_column(BigInteger, nullable=False)
     original_filename: Mapped[str] = mapped_column(String, nullable=False)
     study_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -68,4 +68,3 @@ class MRI(Base):
     patient: Mapped["Patient"] = relationship(back_populates="mris")
     case: Mapped["Case | None"] = relationship(back_populates="mris")
     uploaded_by: Mapped["User"] = relationship()
-    files: Mapped[list['MRIFile']] = relationship(back_populates='mri', cascade='all, delete-orphan')

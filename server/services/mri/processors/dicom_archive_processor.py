@@ -1,33 +1,29 @@
 import shutil
-import uuid
 import zipfile
 
 from pathlib import Path
 
-from services.core.config import settings
 from utils.extension import is_dicom
 
 
 class DicomArchiveProcessor():
-    def __init__(self, archive_path: Path, mri_id: uuid.UUID):
+    def __init__(self, archive_path: Path, output_dir: Path):
         """
-        Set up paths and extract DICOM files from the archive.
+        Extract DICOM files from a zip archive into an output directory.
 
         Args:
             archive_path: Path to the zip archive.
-            mri_id: MRI identifier.
+            output_dir: Directory where extracted files are written.
         Returns:
             None.
         """
         self.path = archive_path
-        self.id = mri_id
-
-        self.output_dir = settings.MRI_STORAGE_PATH / str(mri_id)
+        self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         self.extracted_files: list[Path] = self._extract_files()
 
-    def _extract_files(self) -> list[Path]:   
+    def _extract_files(self) -> list[Path]:
         """
         Extract DICOM files from the zip archive.
 
@@ -39,11 +35,14 @@ class DicomArchiveProcessor():
         extracted_files = []
 
         with zipfile.ZipFile(self.path, mode='r') as zip:
-            file_list = zip.namelist()
-
-            for file_path in file_list:
+            for file_path in zip.namelist():
 
                 if file_path.endswith('/'):
+                    continue
+
+                relative_path = Path(file_path)
+
+                if relative_path.is_absolute() or '..' in relative_path.parts:
                     continue
 
                 with zip.open(file_path) as file:
@@ -53,7 +52,8 @@ class DicomArchiveProcessor():
 
                     file.seek(0)
 
-                    path = self.output_dir / Path(file_path).name
+                    path = self.output_dir / relative_path
+                    path.parent.mkdir(parents=True, exist_ok=True)
 
                     with path.open('wb') as output:
                         shutil.copyfileobj(file, output)
@@ -61,9 +61,3 @@ class DicomArchiveProcessor():
                     extracted_files.append(path)
 
         return extracted_files
-
-
-
-
-
-                

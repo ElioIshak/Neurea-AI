@@ -61,7 +61,7 @@ def detect_mri_archive_type(path: str) -> MRIType:
 # generate storage_key
 def generate_storage_key(mri_id: uuid.UUID, file_name: str, file_extension: str) -> str:
     """
-    Build the storage key for an MRI file.
+    Build the storage key for an MRI archive.
 
     Args:
         mri_id: MRI identifier.
