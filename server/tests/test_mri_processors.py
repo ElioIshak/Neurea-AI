@@ -24,6 +24,12 @@ def write_dicom(path):
     meta.TransferSyntaxUID = ExplicitVRLittleEndian
 
     dataset = FileDataset(str(path), {}, file_meta=meta, preamble=b"\0" * 128)
+    dataset.Modality = "MR"
+    dataset.StudyDate = "20260101"
+    dataset.StudyDescription = "Brain MRI"
+    dataset.SeriesDescription = "T1"
+    dataset.StudyInstanceUID = generate_uid()
+    dataset.SeriesInstanceUID = generate_uid()
     dataset.save_as(path, enforce_file_format=True)
     return path.read_bytes()
 
@@ -206,6 +212,52 @@ def test_nifti_processor_ignores_non_nifti_files(tmp_path):
 
     assert len(processor.extracted_files) == 1
     assert processor.extracted_files[0].name == "brain.nii.gz"
+
+
+def test_dicom_processor_extracts_metadata(tmp_path):
+    """
+    Check that basic DICOM metadata is extracted from the archive.
+
+    Args:
+        tmp_path: Pytest temporary directory.
+    Returns:
+        None.
+    """
+    dicom = tmp_path / "slice.dcm"
+    write_dicom(dicom)
+    archive = tmp_path / "dicom.zip"
+    make_zip(archive, [(dicom, "slice.dcm")])
+
+    processor = DicomArchiveProcessor(archive, tmp_path / "output")
+
+    assert processor.metadata["modality"] == "MR"
+    assert processor.metadata["study_date"] == "20260101"
+    assert processor.metadata["study_description"] == "Brain MRI"
+    assert processor.metadata["series_description"] == "T1"
+    assert processor.metadata["study_instance_uid"]
+    assert processor.metadata["series_instance_uid"]
+
+
+def test_nifti_processor_extracts_metadata(tmp_path):
+    """
+    Check that basic NIfTI metadata is extracted from the archive.
+
+    Args:
+        tmp_path: Pytest temporary directory.
+    Returns:
+        None.
+    """
+    nifti = tmp_path / "brain.nii.gz"
+    write_nifti(nifti)
+    archive = tmp_path / "nifti.zip"
+    make_zip(archive, [(nifti, "brain.nii.gz")])
+
+    processor = NiftiArchiveProcessor(archive, tmp_path / "output")
+
+    assert processor.metadata["shape"] == [2, 2, 2]
+    assert processor.metadata["voxel_spacing"] == [1.0, 1.0, 1.0]
+    assert processor.metadata["orientation"] == "RAS"
+    assert processor.metadata["data_type"] == "float32"
 
 
 def test_generate_storage_key():

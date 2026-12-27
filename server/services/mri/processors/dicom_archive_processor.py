@@ -1,15 +1,15 @@
+import pydicom
 import shutil
 import zipfile
 
 from pathlib import Path
-
 from utils.extension import is_dicom
 
 
 class DicomArchiveProcessor():
     def __init__(self, archive_path: Path, output_dir: Path):
         """
-        Extract DICOM files from a zip archive into an output directory.
+        Extract DICOM files and metadata from a zip archive.
 
         Args:
             archive_path: Path to the zip archive.
@@ -22,6 +22,7 @@ class DicomArchiveProcessor():
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         self.extracted_files: list[Path] = self._extract_files()
+        self.metadata: dict = self._extract_metadata()
 
     def _extract_files(self) -> list[Path]:
         """
@@ -61,3 +62,34 @@ class DicomArchiveProcessor():
                     extracted_files.append(path)
 
         return extracted_files
+
+    def _extract_metadata(self) -> dict:
+        """
+        Extract basic study and series metadata from the first DICOM file.
+
+        Args:
+            None.
+        Returns:
+            Dictionary containing available DICOM metadata.
+        """
+        if not self.extracted_files:
+            return {}
+
+        dataset = pydicom.dcmread(self.extracted_files[0], stop_before_pixels=True)
+        fields = {
+            "modality": "Modality",
+            "study_description": "StudyDescription",
+            "series_description": "SeriesDescription",
+            "study_date": "StudyDate",
+            "study_instance_uid": "StudyInstanceUID",
+            "series_instance_uid": "SeriesInstanceUID",
+        }
+        
+        metadata = {}
+
+        for key, tag in fields.items():
+            value = getattr(dataset, tag, None)
+            if value is not None:
+                metadata[key] = str(value)
+
+        return metadata

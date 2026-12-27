@@ -1,15 +1,15 @@
+import nibabel as nib
 import shutil
 import zipfile
 
 from pathlib import Path
-
 from utils.extension import is_nifti
 
 
 class NiftiArchiveProcessor():
     def __init__(self, archive_path: Path, output_dir: Path):
         """
-        Extract NIfTI files from a zip archive into an output directory.
+        Extract NIfTI files and metadata from a zip archive.
 
         Args:
             archive_path: Path to the zip archive.
@@ -22,6 +22,7 @@ class NiftiArchiveProcessor():
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         self.extracted_files: list[Path] = self._extract_files()
+        self.metadata: dict = self._extract_metadata()
 
     def _extract_files(self) -> list[Path]:
         """
@@ -59,3 +60,25 @@ class NiftiArchiveProcessor():
                         extracted_files.append(path)
 
         return extracted_files
+
+    def _extract_metadata(self) -> dict:
+        """
+        Extract basic image metadata from the first NIfTI file.
+
+        Args:
+            None.
+        Returns:
+            Dictionary containing shape, spacing, orientation, affine, and data type.
+        """
+        if not self.extracted_files:
+            return {}
+
+        image = nib.load(self.extracted_files[0])
+
+        return {
+            "shape": list(image.shape),
+            "voxel_spacing": [float(z) for z in image.header.get_zooms()],
+            "orientation": "".join(nib.aff2axcodes(image.affine)),
+            "affine": image.affine.tolist(),
+            "data_type": str(image.get_data_dtype()),
+        }
