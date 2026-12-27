@@ -15,11 +15,29 @@ from schemas.paper import PaperCreateInput, PaperOutput, CaseResearchPaperOutput
 
 
 def _user_id(current_user: UserResponse) -> uuid.UUID:
+    """
+    Convert the current user's ID to a UUID object.
+
+    Args:
+        current_user: Authenticated user data.
+    Returns:
+        The user's ID as a UUID.
+    """
     return uuid.UUID(str(current_user.id))
 
 
 # add a research paper to the user's library; optionally associate it with a case
 async def create_paper(paper_input: PaperCreateInput, current_user: UserResponse, db: Session) -> PaperOutput:
+    """
+    Create a paper and optionally link it to a case.
+
+    Args:
+        paper_input: Research paper data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The created research paper.
+    """
     user_id = _user_id(current_user)
 
     if paper_input.case_id is not None:
@@ -54,6 +72,16 @@ async def create_paper(paper_input: PaperCreateInput, current_user: UserResponse
 
 # delete a research paper from the user's library
 async def delete_paper(paper_id: uuid.UUID, current_user: UserResponse, db: Session) -> bool:
+    """
+    Delete a research paper and its case links.
+
+    Args:
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        True when deleted.
+    """
     stmt = select(Paper).where(
         Paper.id == paper_id,
         Paper.user_id == _user_id(current_user),
@@ -74,6 +102,16 @@ async def delete_paper(paper_id: uuid.UUID, current_user: UserResponse, db: Sess
 
 # get a research paper by ID
 async def get_paper(paper_id: uuid.UUID, current_user: UserResponse, db: Session) -> PaperOutput:
+    """
+    Get one research paper owned by the current user.
+
+    Args:
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The requested research paper.
+    """
     stmt = select(Paper).where(
         Paper.id == paper_id,
         Paper.user_id == _user_id(current_user),
@@ -88,6 +126,15 @@ async def get_paper(paper_id: uuid.UUID, current_user: UserResponse, db: Session
 
 # get all research papers in the user's library
 async def get_papers(current_user: UserResponse, db: Session) -> list[PaperOutput]:
+    """
+    Get all research papers owned by the current user.
+
+    Args:
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of research papers.
+    """
     stmt = select(Paper).where(
         Paper.user_id == _user_id(current_user)
     ).order_by(Paper.created_at.desc())
@@ -97,6 +144,16 @@ async def get_papers(current_user: UserResponse, db: Session) -> list[PaperOutpu
 
 # get research papers associated with a case
 async def get_case_papers(case_id: uuid.UUID, current_user: UserResponse, db: Session) -> list[CaseResearchPaperOutput]:
+    """
+    Get research papers linked to a user-owned case.
+
+    Args:
+        case_id: Case identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of case-paper links.
+    """
     user_id = _user_id(current_user)
     case_stmt = select(Case.id).where(
         Case.id == case_id,
@@ -122,6 +179,16 @@ async def get_case_papers(case_id: uuid.UUID, current_user: UserResponse, db: Se
 
 # resolve a stored PDF from the configured local paper storage directory
 async def get_paper_pdf_path(paper_id: uuid.UUID, current_user: UserResponse, db: Session) -> tuple[Path, str]:
+    """
+    Resolve the local PDF path for a research paper.
+
+    Args:
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        Tuple of the PDF path and paper title.
+    """
     paper = await get_paper(paper_id, current_user, db)
 
     if not paper.pdf_storage_key:
@@ -145,6 +212,16 @@ async def get_paper_pdf_path(paper_id: uuid.UUID, current_user: UserResponse, db
 
 # get the external source URL for a research paper
 async def get_paper_source_url(paper_id: uuid.UUID, current_user: UserResponse, db: Session) -> str:
+    """
+    Get the validated external source URL for a paper.
+
+    Args:
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The research paper's source URL.
+    """
     paper = await get_paper(paper_id, current_user, db)
 
     if not paper.source_url:

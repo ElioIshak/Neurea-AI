@@ -3,9 +3,17 @@ import nibabel as nib
 import pydicom
 
 
-# check if the file is dicom
 def is_dicom(file) -> bool:
+    """
+    Check whether a file-like object is a valid DICOM file.
+
+    Args:
+        file: File-like object opened in binary mode.
+    Returns:
+        True if the file can be read as DICOM, otherwise False.
+    """
     try:
+        file.seek(0)
         pydicom.dcmread(
             file,
             stop_before_pixels=True
@@ -16,9 +24,19 @@ def is_dicom(file) -> bool:
     except Exception:
         return False
 
-# check if the file is nifti
 def is_nifti(file) -> bool:
+    """
+    Check whether a file-like object is a valid NIfTI file.
+
+    Args:
+        file: File-like object opened in binary mode.
+    Returns:
+        True if the file is a NIfTI image (plain or gzipped), otherwise False.
+    """
     try:
+        # Start from the beginning even if a previous check read the stream.
+        file.seek(0)
+
         # Detect gzip compression
         magic = file.read(2)
         file.seek(0)

@@ -21,6 +21,17 @@ async def create_patient(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Create a new patient for the current user.
+
+    Args:
+        user_name: Username from the route.
+        input: Patient data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The created patient.
+    """
     return await patient_services.create_patient(input, current_user, db)
 
 
@@ -32,6 +43,18 @@ async def modify_patient(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Modify an existing patient.
+
+    Args:
+        user_name: Username from the route.
+        patient_id: Patient identifier.
+        input: Updated patient data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The updated patient.
+    """
     return await patient_services.modify_patient(input, current_user, db)
 
 
@@ -42,6 +65,17 @@ async def delete_patient(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Delete an existing patient.
+
+    Args:
+        user_name: Username from the route.
+        patient_id: Patient identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        None.
+    """
     await patient_services.delete_patient(patient_id, current_user, db)
 
 
@@ -51,6 +85,16 @@ async def get_patients(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get all patients owned by the current user.
+
+    Args:
+        user_name: Username from the route.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of the user's patients.
+    """
     return await patient_services.get_patients(current_user, db)
 
 
@@ -61,4 +105,15 @@ async def get_patient(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get one patient owned by the current user.
+
+    Args:
+        user_name: Username from the route.
+        patient_id: Patient identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The requested patient.
+    """
     return await patient_services.get_patient(patient_id, current_user, db)

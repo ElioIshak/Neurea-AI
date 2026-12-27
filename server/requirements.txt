@@ -16,3 +16,5 @@ bcrypt
 
 # MRIs
 pydicom
+nibabel
+pydantic-settings

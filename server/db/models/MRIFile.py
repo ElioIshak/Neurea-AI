@@ -1,7 +1,7 @@
 import uuid
 
 from datetime import datetime
-from sqlalchemy import UUID, ForeignKey, DateTime, func, BigInteger
+from sqlalchemy import UUID, ForeignKey, DateTime, func, BigInteger, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
 
@@ -26,7 +26,7 @@ class MRIFile(Base):
     )
 
     storage_key: Mapped[str] = mapped_column(
-        str, 
+        String, 
         nullable=False
     )
 

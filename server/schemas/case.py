@@ -22,6 +22,14 @@ class CaseUpdateInput(BaseModel):
 
     @model_validator(mode='after')
     def validate_non_nullable_fields(self):
+        """
+        Prevent required case fields from being explicitly set to null.
+
+        Args:
+            self: The case update input being validated.
+        Returns:
+            The validated case update input.
+        """
         for field in ('title', 'description', 'status'):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f'{field} cannot be null')

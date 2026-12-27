@@ -22,6 +22,17 @@ async def create_paper(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Create a research paper, optionally linked to a case.
+
+    Args:
+        user_name: Username from the route.
+        input: Research paper data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The created research paper.
+    """
     return await paper_services.create_paper(input, current_user, db)
 
 
@@ -32,6 +43,17 @@ async def delete_paper(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Delete a research paper from the library.
+
+    Args:
+        user_name: Username from the route.
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        None.
+    """
     await paper_services.delete_paper(paper_id, current_user, db)
 
 
@@ -41,6 +63,16 @@ async def get_papers(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get all research papers in the user's library.
+
+    Args:
+        user_name: Username from the route.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of research papers.
+    """
     return await paper_services.get_papers(current_user, db)
 
 
@@ -51,6 +83,17 @@ async def get_paper(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get one research paper from the user's library.
+
+    Args:
+        user_name: Username from the route.
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The requested research paper.
+    """
     return await paper_services.get_paper(paper_id, current_user, db)
 
 
@@ -61,6 +104,17 @@ async def get_case_papers(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get all research papers linked to a case.
+
+    Args:
+        user_name: Username from the route.
+        case_id: Case identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of case-paper links.
+    """
     return await paper_services.get_case_papers(case_id, current_user, db)
 
 
@@ -71,6 +125,17 @@ async def download_paper(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Download the stored PDF for a research paper.
+
+    Args:
+        user_name: Username from the route.
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        A PDF file response.
+    """
     file_path, title = await paper_services.get_paper_pdf_path(paper_id, current_user, db)
     return FileResponse(
         path=file_path,
@@ -86,5 +151,16 @@ async def open_paper_source(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Redirect to the external source URL of a paper.
+
+    Args:
+        user_name: Username from the route.
+        paper_id: Research paper identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        A redirect response to the paper source.
+    """
     source_url = await paper_services.get_paper_source_url(paper_id, current_user, db)
     return RedirectResponse(url=source_url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)

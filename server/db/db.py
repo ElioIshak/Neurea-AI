@@ -18,9 +18,15 @@ engine = create_engine(url=os.getenv('DATABASE_URL'))
 # create session locale
 sessionLocale = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=True)
 
-# get_db
 def get_db():
-    
+    """
+    Provide a database session and close it after use.
+
+    Args:
+        None.
+    Yields:
+        An active SQLAlchemy session.
+    """
     db = sessionLocale()
     
     try:

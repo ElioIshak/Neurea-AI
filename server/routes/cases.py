@@ -21,6 +21,17 @@ async def create_case(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Create a new case for a patient.
+
+    Args:
+        user_name: Username from the route.
+        input: Case data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The created case.
+    """
     return await case_services.create_case(input, current_user, db)
 
 
@@ -31,6 +42,17 @@ async def delete_case(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Delete an existing case.
+
+    Args:
+        user_name: Username from the route.
+        case_id: Case identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        None.
+    """
     await case_services.delete_case(case_id, current_user, db)
 
 
@@ -40,6 +62,16 @@ async def get_cases(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get all cases owned by the current user.
+
+    Args:
+        user_name: Username from the route.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of cases.
+    """
     return await case_services.get_cases(current_user, db)
 
 
@@ -50,6 +82,17 @@ async def get_patient_cases(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Get all cases belonging to a patient.
+
+    Args:
+        user_name: Username from the route.
+        patient_id: Patient identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of patient cases.
+    """
     return await case_services.get_patient_cases(patient_id, current_user, db)
 
 
@@ -61,4 +104,16 @@ async def modify_case(
     current_user: UserResponse = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """
+    Modify an existing case.
+
+    Args:
+        user_name: Username from the route.
+        case_id: Case identifier.
+        input: Updated case data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The updated case.
+    """
     return await case_services.modify_case(case_id, input, current_user, db)

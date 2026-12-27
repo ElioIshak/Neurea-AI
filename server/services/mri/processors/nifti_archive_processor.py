@@ -4,11 +4,20 @@ import zipfile
 
 from pathlib import Path
 
-from core.config import settings
+from services.core.config import settings
 from utils.extension import is_nifti
 
 class NiftiArchiveProcessor():
     def __init__(self, archive: Path, mri_id: uuid.UUID):
+        """
+        Set up paths and extract NIfTI files from the archive.
+
+        Args:
+            archive: Path to the zip archive.
+            mri_id: MRI identifier.
+        Returns:
+            None.
+        """
         self.path = archive
         self.id = mri_id
 
@@ -18,6 +27,14 @@ class NiftiArchiveProcessor():
         self.extracted_files: list[Path] = self._extract_files()
 
     def _extract_files(self):
+        """
+        Extract NIfTI files from the zip archive.
+
+        Args:
+            None.
+        Returns:
+            List of extracted file paths.
+        """
         extracted_files = []
         
         with zipfile.ZipFile(self.path, mode='r') as zip:
@@ -30,6 +47,8 @@ class NiftiArchiveProcessor():
 
                 with zip.open(file_path) as file:
                     if is_nifti(file):
+
+                        file.seek(0)
 
                         path = self.output_dir / Path(file_path).name
 

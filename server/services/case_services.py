@@ -13,11 +13,29 @@ from schemas.case import CaseCreateInput, CaseUpdateInput, CaseOutput
 
 
 def _user_id(current_user: UserResponse) -> uuid.UUID:
+    """
+    Convert the current user's ID to a UUID object.
+
+    Args:
+        current_user: Authenticated user data.
+    Returns:
+        The user's ID as a UUID.
+    """
     return uuid.UUID(str(current_user.id))
 
 
 # create a case
 async def create_case(case_input: CaseCreateInput, current_user: UserResponse, db: Session) -> CaseOutput:
+    """
+    Create and save a case for a user-owned patient.
+
+    Args:
+        case_input: Case data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The created case.
+    """
     user_id = _user_id(current_user)
 
     patient_stmt = select(Patient).where(
@@ -47,6 +65,16 @@ async def create_case(case_input: CaseCreateInput, current_user: UserResponse, d
 
 # delete a case
 async def delete_case(case_id: uuid.UUID, current_user: UserResponse, db: Session) -> bool:
+    """
+    Delete a case and detach its MRI records.
+
+    Args:
+        case_id: Case identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        True when deleted.
+    """
     stmt = select(Case).where(
         Case.id == case_id,
         Case.user_id == _user_id(current_user),
@@ -69,6 +97,15 @@ async def delete_case(case_id: uuid.UUID, current_user: UserResponse, db: Sessio
 
 # get all cases owned by the current user
 async def get_cases(current_user: UserResponse, db: Session) -> list[CaseOutput]:
+    """
+    Get all cases owned by the current user.
+
+    Args:
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of cases.
+    """
     stmt = select(Case).where(
         Case.user_id == _user_id(current_user),
         Case.deleted_at.is_(None),
@@ -79,6 +116,16 @@ async def get_cases(current_user: UserResponse, db: Session) -> list[CaseOutput]
 
 # get cases belonging to a patient
 async def get_patient_cases(patient_id: uuid.UUID, current_user: UserResponse, db: Session) -> list[CaseOutput]:
+    """
+    Get all cases for a patient owned by the current user.
+
+    Args:
+        patient_id: Patient identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        List of patient cases.
+    """
     user_id = _user_id(current_user)
 
     patient_stmt = select(Patient.id).where(
@@ -99,6 +146,17 @@ async def get_patient_cases(patient_id: uuid.UUID, current_user: UserResponse, d
 
 # modify an existing case
 async def modify_case(case_id: uuid.UUID, case_input: CaseUpdateInput, current_user: UserResponse, db: Session) -> CaseOutput:
+    """
+    Update an existing case owned by the current user.
+
+    Args:
+        case_id: Case identifier.
+        case_input: Case update data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        The updated case.
+    """
     stmt = select(Case).where(
         Case.id == case_id,
         Case.user_id == _user_id(current_user),

@@ -13,11 +13,29 @@ class signupInput(BaseModel):
 
     @model_validator(mode='after')
     def validate_password(self):
+        """
+        Verify that both password fields match.
+
+        Args:
+            self: The signup input being validated.
+        Returns:
+            The validated signup input; raises ValueError if the passwords differ.
+        """
         if self.password != self.confirmation_password:
             raise ValueError("Password must match")
 
+        return self
+
     @model_validator(mode="after")
     def validate_content(self):
+        """
+        Verify the password meets complexity requirements.
+
+        Args:
+            self: The signup input being validated.
+        Returns:
+            The validated signup input; raises ValueError if the password is too weak.
+        """
         if not any(c.isupper() for c in self.password):
             raise ValueError()
         if not any(c.islower() for c in self.password):
@@ -29,6 +47,8 @@ class signupInput(BaseModel):
 
         if not any(c in special_chars for c in self.password):
             raise ValueError()
+
+        return self
 
 class token(BaseModel):
     model_config = ConfigDict(from_attributes=True)

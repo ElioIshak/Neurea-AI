@@ -4,12 +4,21 @@ import zipfile
 
 from pathlib import Path
 
-from core.config import settings
+from services.core.config import settings
 from utils.extension import is_dicom
 
 
 class DicomArchiveProcessor():
     def __init__(self, archive_path: Path, mri_id: uuid.UUID):
+        """
+        Set up paths and extract DICOM files from the archive.
+
+        Args:
+            archive_path: Path to the zip archive.
+            mri_id: MRI identifier.
+        Returns:
+            None.
+        """
         self.path = archive_path
         self.id = mri_id
 
@@ -19,6 +28,14 @@ class DicomArchiveProcessor():
         self.extracted_files: list[Path] = self._extract_files()
 
     def _extract_files(self) -> list[Path]:   
+        """
+        Extract DICOM files from the zip archive.
+
+        Args:
+            None.
+        Returns:
+            List of extracted file paths.
+        """
         extracted_files = []
 
         with zipfile.ZipFile(self.path, mode='r') as zip:
@@ -29,17 +46,19 @@ class DicomArchiveProcessor():
                 if file_path.endswith('/'):
                     continue
 
-                file = zip.open(file_path)
+                with zip.open(file_path) as file:
 
-                if not is_dicom(file):
-                    continue
+                    if not is_dicom(file):
+                        continue
 
-                path = self.output_dir / Path(file_path).name
+                    file.seek(0)
 
-                with path.open('wb') as output:
-                    shutil.copyfileobj(file, output)
+                    path = self.output_dir / Path(file_path).name
 
-                extracted_files.append(path)
+                    with path.open('wb') as output:
+                        shutil.copyfileobj(file, output)
+
+                    extracted_files.append(path)
 
         return extracted_files
 

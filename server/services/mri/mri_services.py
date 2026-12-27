@@ -21,6 +21,14 @@ class MRIType(str, Enum):
 
 # detect the mri type
 def detect_mri_archive_type(path: str) -> MRIType:
+    """
+    Detect whether a zip archive contains DICOM or NIfTI files.
+
+    Args:
+        path: Path to the zip archive.
+    Returns:
+        The detected MRI type.
+    """
     has_dicom = False
     has_nifti = False
 
@@ -52,26 +60,82 @@ def detect_mri_archive_type(path: str) -> MRIType:
 
 # generate storage_key
 def generate_storage_key(mri_id: uuid.UUID, file_name: str, file_extension: str) -> str:
+    """
+    Build the storage key for an MRI file.
+
+    Args:
+        mri_id: MRI identifier.
+        file_name: File name without extension.
+        file_extension: File extension.
+    Returns:
+        The generated storage key.
+    """
     key = '/'.join(['mris', f'{mri_id}', f'{file_name}.{file_extension}'])
 
     return key
 
 # create a mri
 async def create_mri(new_mri_input: mri.NewMriInput, current_user: auth.UserResponse, db: Session):
+    """
+    Create an MRI record (not implemented yet).
+
+    Args:
+        new_mri_input: New MRI data.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        Not implemented.
+    """
     pass
 
 # get a mri of a case
 async def get_mri(mri_id: uuid.UUID, current_user: auth.UserResponse, db: Session):
+    """
+    Get an MRI by ID (not implemented yet).
+
+    Args:
+        mri_id: MRI identifier.
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        Not implemented.
+    """
     pass
 
 # get all mris
 async def get_all_mris(db: Session):
+    """
+    Get all MRIs (not implemented yet).
+
+    Args:
+        db: Database session.
+    Returns:
+        Not implemented.
+    """
     pass
 
 # get all mris of a patient
 async def get_patient_mris(current_user: auth.UserResponse, db: Session):
+    """
+    Get MRIs for a patient (not implemented yet).
+
+    Args:
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        Not implemented.
+    """
     pass
 
 # delete a mri
 async def delete_mri(current_user: auth.UserResponse, db: Session):
+    """
+    Delete an MRI (not implemented yet).
+
+    Args:
+        current_user: Authenticated user.
+        db: Database session.
+    Returns:
+        Not implemented.
+    """
     pass
